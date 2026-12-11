@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
+import { friendlyAuthError } from '../lib/auth.js';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { Label } from '../components/ui/label.jsx';
@@ -16,7 +17,7 @@ export default function ResetPassword() {
     setBusy(true); setError('');
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) { setError(error.message); return; }
+    if (error) { setError(friendlyAuthError(error)); return; }
     navigate('/dashboard', { replace: true });
   };
 
