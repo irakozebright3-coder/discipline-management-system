@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
-import { signInWithPassword } from '../lib/auth.js';
+import { signInWithPassword, friendlyAuthError } from '../lib/auth.js';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { Label } from '../components/ui/label.jsx';
@@ -21,7 +21,7 @@ export default function Login() {
     try {
       await signInWithPassword(email, password);
       navigate(location.state?.from || '/dashboard', { replace: true });
-    } catch (err) { setError(err.message || 'Authentication failed.'); } finally { setBusy(false); }
+    } catch (err) { setError(friendlyAuthError(err)); } finally { setBusy(false); }
   };
 
   return (
