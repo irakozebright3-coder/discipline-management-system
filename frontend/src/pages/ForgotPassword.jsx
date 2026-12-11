@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
-import { friendlyAuthError } from '../lib/auth.js';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { Label } from '../components/ui/label.jsx';
@@ -19,7 +18,7 @@ export default function ForgotPassword() {
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
       if (error) throw error;
       setSent(true);
-    } catch (err) { setError(friendlyAuthError(err)); }
+    } catch (err) { setError(err.message); }
   };
 
   return (

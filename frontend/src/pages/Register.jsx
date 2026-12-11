@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
-import { signUpWithPassword, friendlyAuthError } from '../lib/auth.js';
+import { signUpWithPassword } from '../lib/auth.js';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
 import { Label } from '../components/ui/label.jsx';
@@ -21,7 +21,7 @@ export default function Register() {
     try {
       await signUpWithPassword(email, password, fullName);
       navigate('/dashboard', { replace: true });
-    } catch (err) { setError(friendlyAuthError(err)); } finally { setBusy(false); }
+    } catch (err) { setError(err.message || 'Sign up failed.'); } finally { setBusy(false); }
   };
 
   return (

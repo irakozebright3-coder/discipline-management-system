@@ -16,7 +16,6 @@ import profiles from './routes/profiles.js';
 import dashboard from './routes/dashboard.js';
 import portals from './routes/portals.js';
 import platform from './routes/platform.js';
-import authRelay from './routes/authRelay.js';
 import { requireAuth } from './middleware/auth.js';
 import { isPlatformOwner } from './middleware/auth.js';
 
@@ -24,7 +23,6 @@ const app = express();
 
 app.use(helmet());
 app.use(cors());
-app.use('/api/auth-relay', authRelay);
 app.use(express.json({ limit: '6mb' })); // base64 evidence uploads (4MB files ≈ 5.4MB encoded)
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'discipline-management-api' }));
