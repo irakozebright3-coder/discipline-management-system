@@ -7,6 +7,7 @@ import { DEFAULT_CATEGORIES } from '../default_categories.js';
 
 const router = Router();
 const TRACKS = ['HIGH_SCHOOL', 'UNIVERSITY', 'COMPANY', 'ORGANIZATION', 'COMMUNITY'];
+const TRACK_NAMES = { HIGH_SCHOOL: 'High School', UNIVERSITY: 'University', COMPANY: 'Company', ORGANIZATION: 'Organization', COMMUNITY: 'Community' };
 
 const newInstitutionSchema = z.object({
   name: z.string().min(2).max(200),
@@ -41,18 +42,25 @@ router.post('/', requireAuth, async (req, res) => {
   const parsed = newInstitutionSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: zodMessage(parsed.error, 'Invalid institution details.') });
   const d = parsed.data;
-  // One account can run an organization on every track, plus extra groups. What it cannot do is register
-  // the same name twice on the same track (that is how accidental duplicates happen).
-  const { data: mine } = await adminDb.from('institution_memberships')
-    .select('institutions!inner(name, track)').eq('user_id', req.user.id).eq('role', 'institution_admin');
-  const clash = (mine || []).find(m => m.institutions?.track === d.track && String(m.institutions?.name || '').trim().toLowerCase() === d.name.trim().toLowerCase());
-  if (clash) return res.status(409).json({ error: `You already have "${d.name.trim()}" on the ${d.track.replace('_', ' ').toLowerCase()} track. Pick a different name, or open the existing one.` });
-  if ((mine || []).length >= 25) return res.status(400).json({ error: 'You have reached the limit of 25 organizations on one account.' });
+  // One organization per track per account: a user can create one High School, one University, one Company,
+  // one Organization and one Community, but never a second one on a track they already created.
+  const { data: owned } = await adminDb.from('institutions').select('id, name, track').eq('created_by', req.user.id);
+  const used = (owned || []).find(i => i.track === d.track);
+  if (used) {
+    const label = TRACK_NAMES[d.track] || d.track;
+    return res.status(409).json({
+      error: `You already created "${used.name}" on the ${label} track. Each account can create only one organization per track.`,
+      code: 'TRACK_ALREADY_USED', track: d.track, existing_id: used.id
+    });
+  }
   const { data: inst, error } = await adminDb.from('institutions').insert({
     name: d.name.trim(), type: d.track, track: d.track, timezone: d.timezone || 'Africa/Kigali',
     email: d.email || null, phone: d.phone || null, address: d.address || null, created_by: req.user.id
   }).select().single();
-  if (error) return res.status(400).json({ error: 'Could not create the institution. It may already exist.' });
+  if (error) {
+    if (error.code === '23505') return res.status(409).json({ error: `You already created an organization on the ${TRACK_NAMES[d.track] || d.track} track. Each account can create only one organization per track.`, code: 'TRACK_ALREADY_USED', track: d.track });
+    return res.status(400).json({ error: 'Could not create the institution. Please try again.' });
+  }
 
   try {
     await adminDb.from('institution_memberships').insert({ institution_id: inst.id, user_id: req.user.id, role: 'institution_admin', status: 'active' });

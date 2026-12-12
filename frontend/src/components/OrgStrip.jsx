@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, School, GraduationCap, Briefcase, HeartHandshake, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useOrg } from '../hooks/useOrg.jsx';
+import { useAuth } from '../lib/AuthContext.jsx';
 import { TRACK_LABELS } from '../lib/discipline.js';
 import { cn } from '../lib/utils.js';
 
@@ -10,6 +11,9 @@ const ICONS = { HIGH_SCHOOL: School, UNIVERSITY: GraduationCap, COMPANY: Briefca
 // Every organization / group this account belongs to, laid out in ONE row (scrolls sideways if there are many).
 export default function OrgStrip() {
   const { orgs, orgId, setActiveOrg } = useOrg();
+  const { session } = useAuth();
+  const createdTracks = new Set(orgs.filter(m => m.role === 'institution_admin' && m.institution.created_by === session?.user?.id).map(m => m.institution.track));
+  const canAdd = Object.keys(TRACK_LABELS).some(k => !createdTracks.has(k));
   const rail = useRef(null);
   if (!orgs.length) return null;
   const nudge = (dir) => rail.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
@@ -34,11 +38,13 @@ export default function OrgStrip() {
             </li>
           );
         })}
+        {canAdd && (
         <li className="shrink-0">
           <Link to="/setup" className="flex h-full min-w-[9rem] items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2 text-sm font-medium text-muted-foreground hover:border-primary hover:text-foreground">
             <Plus size={16} /> Add organization
           </Link>
         </li>
+        )}
       </ul>
       {orgs.length > 3 && <button type="button" onClick={() => nudge(1)} aria-label="Scroll organizations right" className="hidden h-9 w-9 shrink-0 place-items-center rounded-md border bg-card hover:bg-accent sm:grid"><ChevronRight size={16} /></button>}
     </nav>
