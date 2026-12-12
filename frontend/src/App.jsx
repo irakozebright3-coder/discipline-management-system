@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './lib/AuthContext.jsx';
 import { OrgProvider } from './hooks/useOrg.jsx';
@@ -11,38 +12,42 @@ import Layout from './components/Layout.jsx';
 import PlatformLayout from './components/PlatformLayout.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
 import Landing from './pages/Landing.jsx';
-import TrackPage from './pages/TrackPage.jsx';
-import About from './pages/About.jsx';
-import Community from './pages/Community.jsx';
-import HelpCenter from './pages/HelpCenter.jsx';
-import Contact from './pages/Contact.jsx';
-import Faqs from './pages/Faqs.jsx';
+const TrackPage = lazy(() => import('./pages/TrackPage.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
+const Community = lazy(() => import('./pages/Community.jsx'));
+const HelpCenter = lazy(() => import('./pages/HelpCenter.jsx'));
+const Contact = lazy(() => import('./pages/Contact.jsx'));
+const Faqs = lazy(() => import('./pages/Faqs.jsx'));
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import Setup from './pages/Setup.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import People from './pages/People.jsx';
-import StudentScoreCard from './pages/StudentScoreCard.jsx';
-import Incidents from './pages/Incidents.jsx';
-import Categories from './pages/Categories.jsx';
-import Structure from './pages/Structure.jsx';
-import History from './pages/History.jsx';
-import Reports from './pages/Reports.jsx';
-import Settings from './pages/Settings.jsx';
-import OwnerDashboard from './pages/platform/OwnerDashboard.jsx';
-import Organizations from './pages/platform/Organizations.jsx';
-import Portals from './pages/Portals.jsx';
-import PortalDetail from './pages/PortalDetail.jsx';
-import Subscribers from './pages/platform/Subscribers.jsx';
-import PlatformMessages from './pages/platform/Messages.jsx';
-import PlatformUsers from './pages/platform/Users.jsx';
-import AuditLogs from './pages/platform/AuditLogs.jsx';
-import Contributors from './pages/platform/Contributors.jsx';
-import CreatorProfileManage from './pages/platform/CreatorProfileManage.jsx';
-import HelpCenterManage from './pages/platform/HelpCenterManage.jsx';
-import SystemControl from './pages/platform/SystemControl.jsx';
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const People = lazy(() => import('./pages/People.jsx'));
+const StudentScoreCard = lazy(() => import('./pages/StudentScoreCard.jsx'));
+const Incidents = lazy(() => import('./pages/Incidents.jsx'));
+const Categories = lazy(() => import('./pages/Categories.jsx'));
+const Structure = lazy(() => import('./pages/Structure.jsx'));
+const History = lazy(() => import('./pages/History.jsx'));
+const Reports = lazy(() => import('./pages/Reports.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const OwnerDashboard = lazy(() => import('./pages/platform/OwnerDashboard.jsx'));
+const Organizations = lazy(() => import('./pages/platform/Organizations.jsx'));
+const Portals = lazy(() => import('./pages/Portals.jsx'));
+const PortalDetail = lazy(() => import('./pages/PortalDetail.jsx'));
+const Subscribers = lazy(() => import('./pages/platform/Subscribers.jsx'));
+const PlatformMessages = lazy(() => import('./pages/platform/Messages.jsx'));
+const PlatformUsers = lazy(() => import('./pages/platform/Users.jsx'));
+const AuditLogs = lazy(() => import('./pages/platform/AuditLogs.jsx'));
+const Contributors = lazy(() => import('./pages/platform/Contributors.jsx'));
+const CreatorProfileManage = lazy(() => import('./pages/platform/CreatorProfileManage.jsx'));
+const HelpCenterManage = lazy(() => import('./pages/platform/HelpCenterManage.jsx'));
+const SystemControl = lazy(() => import('./pages/platform/SystemControl.jsx'));
+
+function PageLoading() {
+  return <div className="flex min-h-[40vh] items-center justify-center text-sm text-muted-foreground" role="status">Loading…</div>;
+}
 
 function PublicPage({ children }) {
   return <div className="dm-public-page flex min-h-screen flex-col"><PublicNavbar /><div className="dm-public-content flex-1">{children}</div><PublicFooter /></div>;
@@ -53,6 +58,7 @@ export default function App() {
     <AuthProvider>
       <OrgProvider>
         <ScrollToTop />
+        <Suspense fallback={<PageLoading />}>
         <Routes>
           {/* Public */}
           <Route path="/" element={<PublicPage><Landing /></PublicPage>} />
@@ -103,6 +109,7 @@ export default function App() {
 
           <Route path="*" element={<PageNotFound />} />
         </Routes>
+        </Suspense>
       </OrgProvider>
     </AuthProvider>
   );

@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useOrg, useRole } from '../hooks/useOrg.jsx';
-import {
-  listIncidents, createIncident, getIncident, updateIncident, deleteIncident,
-  listPeople, listCategories, listMembers,
-  assignCase, addCaseReview, decideCase, addCaseAppeal, resolveAppeal,
-  closeCase, reopenCase, addFollowUp, updateFollowUp, addCorrectiveAction, updateCorrectiveAction,
-  uploadEvidence, evidenceUrl
-} from '../lib/api.js';
+import { listIncidents, createIncident, getIncident, updateIncident, deleteIncident, listPeople, listCategories, listMembers, assignCase, addCaseReview, decideCase, addCaseAppeal, resolveAppeal, closeCase, reopenCase, addFollowUp, updateFollowUp, addCorrectiveAction, updateCorrectiveAction, uploadEvidence, evidenceUrl } from '../lib/api.js';
 import SearchBar from '../components/SearchBar.jsx';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
@@ -391,7 +385,6 @@ function EvidenceBlock({ caseData, canReport, busy, act }) {
     const reader = new FileReader();
     const data = await new Promise((resolve, reject) => { reader.onload = () => resolve(reader.result.split(',')[1]); reader.onerror = reject; reader.readAsDataURL(file); });
     await act(async () => {
-      const { uploadEvidence } = await import('../lib/api.js');
       await uploadEvidence(caseData.id, { file_name: file.name, mime_type: file.type || 'application/octet-stream', data_base64: data, description });
     }, 'Evidence uploaded.');
     setFile(null); setDescription('');
@@ -422,7 +415,6 @@ function EvidenceBlock({ caseData, canReport, busy, act }) {
 
 function EvidenceLink({ caseId, evidenceId }) {
   const download = async () => {
-    const { evidenceUrl } = await import('../lib/api.js');
     const { data } = await evidenceUrl(caseId, evidenceId);
     window.open(data.url, '_blank');
   };

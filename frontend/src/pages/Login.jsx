@@ -20,7 +20,10 @@ export default function Login() {
     setBusy(true); setError('');
     try {
       await signInWithPassword(email, password);
-      navigate(location.state?.from || '/dashboard', { replace: true });
+      // Only ever go to a path inside this app (never an external address or a protocol-relative '//host').
+      const from = location.state?.from;
+      const safe = typeof from === 'string' && /^\/(?![/\\])/.test(from) && !/[\t\r\n]/.test(from);
+      navigate(safe ? from : '/dashboard', { replace: true });
     } catch (err) { setError(friendlyAuthError(err)); } finally { setBusy(false); }
   };
 

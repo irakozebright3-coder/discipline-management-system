@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase.js';
 import { useEffect, useState } from 'react';
 import { useOrg } from '../hooks/useOrg.jsx';
 import { getReports, reportsExportUrl, scoresExportUrl, baseUrl } from '../lib/api.js';
@@ -29,7 +30,6 @@ export default function Reports() {
   useEffect(() => { if (orgId) load(); }, [orgId, search, statusFilter, severityFilter, from, to]);
 
   const download = async (kind) => {
-    const { supabase } = await import('../lib/supabase.js');
     const { data: { session } } = await supabase.auth.getSession();
     const url = (kind === 'scores' ? scoresExportUrl : reportsExportUrl)(orgId, params);
     const response = await fetch(url, { headers: { Authorization: `Bearer ${session?.access_token}` } });

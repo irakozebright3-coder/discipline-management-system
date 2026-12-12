@@ -27,6 +27,19 @@ app.use(cors());
 app.use('/api/auth-relay', authRelay);
 app.use(express.json({ limit: '6mb' })); // base64 evidence uploads (4MB files ≈ 5.4MB encoded)
 
+// Request log for failures only (quiet when everything works). Every 5xx, and every unusually slow request,
+// leaves ONE line in the Vercel runtime logs with the route, status and time, so problems are findable.
+// It never logs bodies, headers or tokens.
+app.use((req, res, next) => {
+  const started = Date.now();
+  res.on('finish', () => {
+    const ms = Date.now() - started;
+    if (res.statusCode >= 500) console.error(`[api] ${res.statusCode} ${req.method} ${req.originalUrl.split('?')[0]} ${ms}ms`);
+    else if (ms > 4000) console.warn(`[api] slow ${req.method} ${req.originalUrl.split('?')[0]} ${ms}ms`);
+  });
+  next();
+});
+
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'discipline-management-api' }));
 
 app.use('/api/public', publicRoutes);
@@ -49,8 +62,12 @@ app.use('/api/platform', platform);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
 
-app.use((err, _req, res, _next) => {
-  console.error('Unhandled API error:', err.message);
+app.use((err, req, res, _next) => {
+  // Mistakes made by the caller are not server faults: answer them correctly and keep them out of the error log.
+  if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'That upload is too large. The limit is about 4 MB per file.' });
+  if (err?.type === 'entity.parse.failed' || err instanceof SyntaxError) return res.status(400).json({ error: 'The request could not be read. Please try again.' });
+  console.error(`[api] unhandled ${req.method} ${req.originalUrl.split('?')[0]}:`, err?.stack || err?.message || err);
+  if (res.headersSent) return;
   res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 });
 
