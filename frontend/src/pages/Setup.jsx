@@ -3,7 +3,6 @@ import { useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { createInstitution } from '../lib/api.js';
 import { Link } from 'react-router-dom';
 import { useOrg } from '../hooks/useOrg.jsx';
-import { useAuth } from '../lib/AuthContext.jsx';
 import { TRACK_LABELS } from '../lib/discipline.js';
 import { Button } from '../components/ui/button.jsx';
 import { Input } from '../components/ui/input.jsx';
@@ -13,10 +12,9 @@ import SdmsLogo from '../components/SdmsLogo.jsx';
 
 export default function Setup() {
   const { orgs, orgsLoaded, refresh, setActiveOrg } = useOrg();
-  const { session } = useAuth();
   const hasOrgs = orgsLoaded && orgs.length > 0;
-  // Tracks this account already created an organization on (it can create only one per track).
-  const usedTracks = new Set(orgs.filter(m => m.role === 'institution_admin' && m.institution?.created_by === session?.user?.id).map(m => m.institution.track));
+  // Tracks this account already controls as administrator (one organization per track).
+  const usedTracks = new Set(orgs.filter(m => m.role === 'institution_admin').map(m => m.institution.track));
   const freeTracks = Object.keys(TRACK_LABELS).filter(k => !usedTracks.has(k));
   const [name, setName] = useState('');
   const [pickedTrack, setTrack] = useState('HIGH_SCHOOL');

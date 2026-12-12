@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, School, GraduationCap, Briefcase, HeartHandshake, Users, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useOrg } from '../hooks/useOrg.jsx';
-import { useAuth } from '../lib/AuthContext.jsx';
 import { TRACK_LABELS } from '../lib/discipline.js';
 import { cn } from '../lib/utils.js';
 
@@ -11,8 +10,7 @@ const ICONS = { HIGH_SCHOOL: School, UNIVERSITY: GraduationCap, COMPANY: Briefca
 // Every organization / group this account belongs to, laid out in ONE row (scrolls sideways if there are many).
 export default function OrgStrip() {
   const { orgs, orgId, setActiveOrg } = useOrg();
-  const { session } = useAuth();
-  const createdTracks = new Set(orgs.filter(m => m.role === 'institution_admin' && m.institution.created_by === session?.user?.id).map(m => m.institution.track));
+  const createdTracks = new Set(orgs.filter(m => m.role === 'institution_admin').map(m => m.institution.track));
   const canAdd = Object.keys(TRACK_LABELS).some(k => !createdTracks.has(k));
   const rail = useRef(null);
   if (!orgs.length) return null;

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { adminDb } from '../supabase.js';
 import { requireAuth, requireMembership, isAdmin, isPlatformOwner } from '../middleware/auth.js';
-import { audit, notify, zodMessage, listUserDirectory } from '../lib.js';
+import { audit, notify, zodMessage, listUserDirectory, adminSeatConflict } from '../lib.js';
 
 const router = Router();
 const ASSIGNABLE = ['institution_admin', 'disciplinary_officer', 'reviewer', 'staff', 'auditor'];
@@ -44,6 +44,10 @@ router.post('/:institutionId/members/invite', requireAuth, requireMembership('in
     const { data: existing } = await adminDb.from('institution_memberships')
       .select('id').eq('institution_id', req.institutionId).eq('user_id', found.id).maybeSingle();
     if (existing) return res.status(409).json({ error: 'This person is already a member.' });
+    if (role === 'institution_admin') {
+      const conflict = await adminSeatConflict(found.id, req.institutionId);
+      if (conflict) return res.status(409).json({ error: conflict.message, code: 'TRACK_ADMIN_LIMIT' });
+    }
     await adminDb.from('institution_memberships').insert({ institution_id: req.institutionId, user_id: found.id, role, status: 'active', invited_by: req.user.id });
     await notify([found.id], req.institutionId, 'membership', 'You were added to an institution', `You were added with the ${role} role.`, '/dashboard');
     await audit(req.institutionId, req.user.id, req.user.full_name, 'member.add', 'membership', found.id, { email: normalized, role });
@@ -72,6 +76,10 @@ router.patch('/:institutionId/members/:membershipId', requireAuth, requireMember
   if (!member) return res.status(404).json({ error: 'Member not found in this institution.' });
   if (member.user_id === req.user.id && parsed.data.role && parsed.data.role !== 'institution_admin') {
     return res.status(400).json({ error: 'You cannot demote yourself. Ask another admin.' });
+  }
+  if (parsed.data.role === 'institution_admin' && member.role !== 'institution_admin') {
+    const conflict = await adminSeatConflict(member.user_id, req.institutionId);
+    if (conflict) return res.status(409).json({ error: conflict.message, code: 'TRACK_ADMIN_LIMIT' });
   }
   const { data, error } = await adminDb.from('institution_memberships').update(parsed.data).eq('id', member.id).select().single();
   if (error) return res.status(400).json({ error: 'Could not update the member.' });
@@ -106,6 +114,10 @@ router.post('/invitations/accept', requireAuth, async (req, res) => {
   if (existing) {
     await adminDb.from('invitations').update({ status: 'accepted', accepted_by: req.user.id }).eq('id', invite.id);
     return res.json({ data: { already_member: true } });
+  }
+  if (invite.role === 'institution_admin') {
+    const conflict = await adminSeatConflict(req.user.id, invite.institution_id);
+    if (conflict) return res.status(409).json({ error: conflict.message, code: 'TRACK_ADMIN_LIMIT' });
   }
   await adminDb.from('institution_memberships').insert({
     institution_id: invite.institution_id, user_id: req.user.id, role: invite.role, status: 'active', invited_by: invite.created_by

@@ -77,3 +77,25 @@ export async function listUserDirectory(maxPages = 5) {
   }
   return { byId, byEmail };
 }
+
+// ---------- One administrator seat per track, per account ----------
+export const TRACK_NAMES = { HIGH_SCHOOL: 'High School', UNIVERSITY: 'University', COMPANY: 'Company', ORGANIZATION: 'Organization', COMMUNITY: 'Community' };
+
+// An account may be ADMINISTRATOR of at most one organization per track (one High School, one Company, ...).
+// Staff roles (teacher, officer, reviewer, auditor) are not limited: this is about who controls a track.
+// Returns null when `userId` may administer `institutionId`, or { message, existing } when it already
+// administers a different organization on the same track.
+export async function adminSeatConflict(userId, institutionId) {
+  const { data: target } = await adminDb.from('institutions').select('id, name, track').eq('id', institutionId).maybeSingle();
+  if (!target) return null;
+  const { data: seats } = await adminDb.from('institution_memberships')
+    .select('institution_id, institutions!inner(id, name, track)')
+    .eq('user_id', userId).eq('role', 'institution_admin').neq('institution_id', institutionId);
+  const clash = (seats || []).find(s => s.institutions?.track === target.track);
+  if (!clash) return null;
+  const label = TRACK_NAMES[target.track] || target.track;
+  return {
+    existing: clash.institutions,
+    message: `That account already administers "${clash.institutions.name}" on the ${label} track. One account can control only one ${label} organization.`
+  };
+}

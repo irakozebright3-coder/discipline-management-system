@@ -53,6 +53,15 @@ router.post('/', requireAuth, async (req, res) => {
       code: 'TRACK_ALREADY_USED', track: d.track, existing_id: used.id
     });
   }
+  const { data: adminSeats } = await adminDb.from('institution_memberships')
+    .select('institutions!inner(id, name, track)').eq('user_id', req.user.id).eq('role', 'institution_admin');
+  const heldSeat = (adminSeats || []).find(m => m.institutions?.track === d.track);
+  if (heldSeat) {
+    return res.status(409).json({
+      error: `You already administer "${heldSeat.institutions.name}" on the ${TRACK_NAMES[d.track] || d.track} track. One account can control only one ${TRACK_NAMES[d.track] || d.track} organization.`,
+      code: 'TRACK_ALREADY_USED', track: d.track, existing_id: heldSeat.institutions.id
+    });
+  }
   const { data: inst, error } = await adminDb.from('institutions').insert({
     name: d.name.trim(), type: d.track, track: d.track, timezone: d.timezone || 'Africa/Kigali',
     email: d.email || null, phone: d.phone || null, address: d.address || null, created_by: req.user.id
