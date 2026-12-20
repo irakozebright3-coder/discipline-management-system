@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDownRight, ArrowRight, BarChart3, Briefcase, CheckCircle2,
@@ -12,6 +12,14 @@ import TypingHeadline from '../components/TypingHeadline.jsx';
 import HeroSlideshow from '../components/HeroSlideshow.jsx';
 import { TRACKS, membersByTrack } from '../lib/memberGallery.js';
 import '../styles/landing.css';
+
+// Keeps a failure in the decorative 3D scene from replacing the whole landing page with a crash screen.
+class SceneGuard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) { console.warn('3D scene unavailable:', error?.message || error); }
+  render() { return this.state.failed ? <div className="dm-court-fallback" aria-hidden="true" /> : this.props.children; }
+}
 
 const CourtScene = lazy(() => import('../components/CourtScene.jsx'));
 
@@ -232,9 +240,11 @@ export default function Landing() {
             <div className="dm-orb dm-orb-one" aria-hidden="true" />
             <div className="dm-orb dm-orb-two" aria-hidden="true" />
             <div className="dm-court-glow" aria-hidden="true" />
-            <Suspense fallback={<div className="dm-court-fallback" aria-hidden="true" />}>
-              <CourtScene className="dm-court-canvas" />
-            </Suspense>
+            <SceneGuard>
+              <Suspense fallback={<div className="dm-court-fallback" aria-hidden="true" />}>
+                <CourtScene className="dm-court-canvas" />
+              </Suspense>
+            </SceneGuard>
           </div>
         </div>
       </section>

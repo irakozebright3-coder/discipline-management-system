@@ -16,7 +16,15 @@ export default function CourtScene({ className = '' }) {
     camera.position.set(0, 4.4, 8.4);
     camera.lookAt(0, 0.9, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // The 3D scene is decoration. Devices without WebGL (older phones, hardware acceleration off, locked-down
+    // school/office browsers) must still get the full page, so a failure here is silent, never a crash screen.
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      mount.setAttribute('data-no-webgl', 'true');
+      return undefined;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
