@@ -8,7 +8,8 @@ const RETRY_DELAYS = [350, 900];
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 export function makeResilientFetch(supabaseUrl) {
-  const origin = supabaseUrl.replace(/\/$/, '');
+  // A missing URL (variables not set on a new deployment) must not crash the whole app at start-up.
+  const origin = String(supabaseUrl || '').replace(/\/$/, '');
   const authPrefix = `${origin}/auth/v1/`;
 
   return async function resilientFetch(input, init) {
