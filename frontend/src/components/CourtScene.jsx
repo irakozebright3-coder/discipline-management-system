@@ -26,8 +26,8 @@ export default function CourtScene({ className = '' }) {
     renderer.domElement.setAttribute('aria-hidden', 'true');
 
     // Lights: warm key, cool rim, soft fill.
-    scene.add(new THREE.HemisphereLight(0xffe9c9, 0x1a1410, 0.75));
-    const key = new THREE.DirectionalLight(0xffd9a0, 2.4);
+    scene.add(new THREE.HemisphereLight(0xffe2da, 0x1a0b2e, 0.75));
+    const key = new THREE.DirectionalLight(0xffc9b8, 2.4);
     key.position.set(4, 7, 5);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -35,7 +35,7 @@ export default function CourtScene({ className = '' }) {
     key.shadow.camera.top = 5; key.shadow.camera.bottom = -5;
     key.shadow.radius = 5;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x8fb4ff, 0.9);
+    const rim = new THREE.DirectionalLight(0xb9a6ff, 0.9);
     rim.position.set(-5, 3, -4);
     scene.add(rim);
 
@@ -46,7 +46,7 @@ export default function CourtScene({ className = '' }) {
     const leather = new THREE.MeshStandardMaterial({ color: 0x5a2a14, roughness: 0.55, metalness: 0.08 });
     const leatherDark = new THREE.MeshStandardMaterial({ color: 0x3d1b0d, roughness: 0.6, metalness: 0.05 });
     const pages = new THREE.MeshStandardMaterial({ color: 0xf1e6cc, roughness: 0.9 });
-    const gold = new THREE.MeshStandardMaterial({ color: 0xe2b04a, roughness: 0.28, metalness: 0.9 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xffb7a5, roughness: 0.28, metalness: 0.9 });
 
     const W = 3.4, D = 4.4, T = 0.34; // width, depth, cover thickness
     const PAGE_H = 0.78;

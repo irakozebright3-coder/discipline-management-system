@@ -1,0 +1,8 @@
+/* Loaded at runtime from /fonts/deltha.css. Only takes effect once Deltha.woff2 / Deltha.ttf is placed in this folder. */
+@font-face {
+  font-family: 'Deltha';
+  src: local('Deltha'), url('/fonts/Deltha.woff2') format('woff2'), url('/fonts/Deltha.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+

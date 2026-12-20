@@ -1,0 +1,21 @@
+/* Fonts
+ *  --font-display : headings, brand name, buttons, navigation
+ *  --font-body    : paragraphs, forms, tables (kept highly readable)
+ *
+ * DELTHA (by Vultype) is a paid-for-business font. To use it, buy the commercial licence at
+ * https://vultypefont.com/product/deltha-font/ and put the font file at  frontend/public/fonts/Deltha.woff2
+ * (or Deltha.ttf). It is picked up automatically; nothing else to change. Until then the free, commercially
+ * usable Orbitron (SIL Open Font License) is shown, which has a similar wide, geometric, techno look.
+ */
+@import '@fontsource/orbitron/600.css';
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/800.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+:root {
+  --font-display: 'Deltha', 'Orbitron', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
